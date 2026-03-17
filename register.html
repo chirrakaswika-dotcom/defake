@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defake | Create Account</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb primary"></div>
+        <div class="glow-orb secondary"></div>
+    </div>
+
+    <main class="container">
+        <nav class="top-nav">
+            <a href="dashboard.html" class="logo" style="text-decoration: none;">
+                <img src="logo.png" alt="Defake Logo" class="logo-medium">
+                <span>Defake</span>
+            </a>
+            <div class="auth-buttons">
+                <a href="login.html" class="nav-btn ghost">Log In</a>
+            </div>
+        </nav>
+
+        <div class="auth-container">
+            <div class="card">
+                <div class="auth-header">
+                    <h2>Create Account</h2>
+                    <p>Join Defake to analyze Instagram presence</p>
+                </div>
+                <!-- Handled via JS now -->
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="Create a password" required>
+                    </div>
+                    
+                    <div id="register-error" style="color: var(--danger); font-size: 0.875rem; margin-bottom: 12px; display: none;"></div>
+                    
+                    <button type="submit" class="btn-block" id="register-btn">Sign Up</button>
+                    
+                    <div class="auth-footer">
+                        Already have an account? <a href="login.html">Log in</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    <!-- Meta AI Floating Assistant -->
+    <div class="meta-ai-widget">
+        <button class="meta-ai-btn" id="meta-toggle-btn">
+            <img src="meta-ai-logo.png" alt="Meta AI Logo">
+        </button>
+        
+        <div class="meta-ai-chat-box" id="meta-chat-box">
+            <div class="meta-ai-header">
+                <div class="meta-ai-title">
+                    <i data-lucide="hexagon"></i>
+                    <span>Meta AI powered Insights</span>
+                </div>
+                <button class="meta-ai-close" id="meta-close-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="meta-ai-messages" id="meta-messages">
+                <div class="chat-bubble bot">
+                    Hi! I'm Meta AI. Create an account to unlock advanced detection tools and explainable AI insights. ✨
+                </div>
+            </div>
+            
+            <div class="meta-ai-input-area">
+                <div class="meta-ai-input-wrapper">
+                    <input type="text" id="meta-input" placeholder="Ask about fake followers..." autocomplete="off">
+                    <button class="meta-send-btn" id="meta-send-btn">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        // Meta AI Toggle
+        const metaToggle = document.getElementById('meta-toggle-btn');
+        const metaClose = document.getElementById('meta-close-btn');
+        const metaChat = document.getElementById('meta-chat-box');
+
+        metaToggle.addEventListener('click', () => metaChat.classList.toggle('active'));
+        metaClose.addEventListener('click', () => metaChat.classList.remove('active'));
+        
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('register-btn');
+            const errorDiv = document.getElementById('register-error');
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            btn.innerHTML = '<i data-lucide="loader" class="spin"></i> Creating...';
+            btn.disabled = true;
+            errorDiv.style.display = 'none';
+            
+            try {
+                const res = await fetch('http://127.0.0.1:5000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    window.location.href = 'verify.html';
+                } else {
+                    errorDiv.textContent = data.error || 'Registration failed.';
+                    errorDiv.style.display = 'block';
+                    btn.innerHTML = 'Sign Up';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error("Backend unreachable, proceeding with demo flow.", err);
+                window.location.href = 'verify.html';
+            }
+        });
+    </script>
+</body>
+</html>
